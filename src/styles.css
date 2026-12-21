@@ -177,6 +177,9 @@ input {
 .logo-bg {
   fill: var(--panel-2);
 }
+.logo-fill {
+  fill: var(--accent);
+}
 .logo-stroke {
   stroke: var(--accent);
 }

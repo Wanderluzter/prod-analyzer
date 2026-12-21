@@ -5,8 +5,8 @@ export function Logo({ size = 28 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" className="logo-bg" />
-      <circle cx="14" cy="17" r="7" fill="none" className="logo-stroke" strokeWidth="2.6" />
-      <path d="M19 12 25 6M20 6h5v5" fill="none" className="logo-stroke" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M5 16.5C8.6 10.6 12.1 8.2 16 8.2s7.4 2.4 11 8.3c-3.6 5.9-7.1 8.3-11 8.3S8.6 22.4 5 16.5Z" fill="none" className="logo-stroke" strokeWidth="2.4" strokeLinejoin="round" />
+      <circle cx="16" cy="14.2" r="3.6" className="logo-fill" />
     </svg>
   );
 }
