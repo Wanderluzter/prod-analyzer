@@ -1,59 +1,50 @@
-# Prod. Analyzer
+# Uplook
 
-App que pesquisa um produto na web e monta um "dossiê": preços em várias lojas, ficha técnica (priorizando o site oficial da marca), resumo de reviews e um parecer final com nota de 0 a 10.
+**Pesquise antes de comprar.** O Uplook procura um produto na web e monta um dossiê: preços em várias lojas, ficha técnica tirada do site oficial da marca, o que as avaliações dizem e uma nota de 0 a 10 com parecer. Antes se chamava Prod. Analyzer.
 
 ## O que faz
 
-- **Pesquisar**: você digita um produto e recebe preços por loja (com link), especificações, prós e contras, nota e parecer.
-- **Comparar**: de 2 a 6 produtos pesquisados em paralelo, em uma tabela lado a lado (preço, nota, fonte oficial das specs, specs em comum, parecer).
-- **Alertas**: define um preço-alvo para um produto e verifica o preço atual sob demanda ("verificar agora"). Os alertas ficam salvos entre sessões.
+- **Pesquisar**: digite um produto e receba as lojas ordenadas por preço (com a mais barata destacada e uma faixa visual de preços), a ficha técnica com a fonte oficial, prós e contras, nota, perfil de comprador e parecer. A pesquisa pode ser interrompida no meio.
+- **Pesquisas recentes**: os últimos 12 dossiês ficam salvos no navegador e abrem de novo sem gastar créditos.
+- **Comparar**: de 2 a 6 produtos numa tabela só, com o melhor preço e a melhor nota marcados e as especificações que diferem destacadas. Produtos pesquisados nas últimas 6 horas são reaproveitados.
+- **Alertas**: preço-alvo por produto, com sugestão de 10% abaixo do menor preço quando criado a partir de um dossiê, verificação de um ou de todos e quanto falta para o alvo.
+- **Exemplo**: sem chave, dá para ver um dossiê e uma comparação de exemplo, com produtos e lojas fictícios.
+- Tema claro e escuro, layout para celular, navegação por teclado e leitores de tela.
 
-A pesquisa usa a API da OpenRouter (`/api/v1/chat/completions`) com modelos que têm busca na web: Perplexity Sonar, Perplexity Sonar Pro, GPT-4o `:online` e Claude 3.7 Sonnet `:online`.
+## Chave da OpenRouter
 
-## Arquivos
+A pesquisa usa modelos com busca na web pela [OpenRouter](https://openrouter.ai). Cada pessoa usa a **própria chave** (`sk-or-v1-...`, criada em https://openrouter.ai/keys), colada em Configurações:
 
-- `dossie.jsx`: o app inteiro, um componente React (`export default function App`).
+- A chave vai direto do navegador para a OpenRouter. Não existe servidor do Uplook no meio.
+- Por padrão ela fica só na memória da aba. Marcando "Lembrar a chave neste navegador", fica no `localStorage`.
+- O botão "Testar e usar" confere a chave sem gastar créditos.
+- Modelos prontos: Perplexity Sonar (padrão), Sonar Pro, GPT-4o online e Claude Sonnet 4.5 online. "Outro modelo" aceita qualquer id da OpenRouter.
 
-## Como rodar
+Como a chave é de quem usa, a demo pública não gasta créditos de ninguém além do próprio visitante.
 
-Você precisa de uma chave da OpenRouter (`sk-or-v1-...`), criada em https://openrouter.ai/keys. Ela é colada em **Configurações** dentro do app e fica só na memória da aba. Nunca é salva.
+## Rodar
 
-### Opção 1: como artifact do Claude
+```bash
+npm install
+npm run dev
+```
 
-Cole o conteúdo de `dossie.jsx` em um artifact React. O app usa `window.storage` para salvar os alertas, que já existe nesse ambiente.
+Build de produção: `npm run build` (saída em `dist/`).
 
-### Opção 2: projeto Vite local
+## Publicar na Vercel
 
-1. Crie o projeto e instale a única dependência extra:
+1. Importe o repositório na Vercel. O `vercel.json` já define Vite, o comando de build e a pasta `dist`.
+2. O `vercel.json` também manda um Content-Security-Policy que só deixa o app conversar com a OpenRouter e só deixa ser embutido no próprio site e em `https://leobotelho.vercel.app`. Para embutir em outro site, adicione o endereço em `frame-ancestors`.
 
-   ```bash
-   npm create vite@latest prod-analyzer -- --template react
-   cd prod-analyzer
-   npm install
-   npm install lucide-react
-   ```
+## Estrutura
 
-2. Copie `dossie.jsx` para `src/App.jsx`, substituindo o arquivo existente.
+- `src/App.jsx`: casca, abas e estado compartilhado.
+- `src/api.js`: chamadas à OpenRouter, leitura do JSON e limpeza dos dados (preços viram número, links só `http`/`https`).
+- `src/components/`: dossiê, pesquisa, comparação, alertas e configurações.
+- `src/sample.js`: dados fictícios do modo exemplo.
+- `src/styles.css`: tema e layout.
 
-3. Fora do Claude não existe `window.storage`. Adicione este trecho no topo de `src/main.jsx`, antes do `createRoot`, para guardar os alertas no `localStorage`:
+## Limites
 
-   ```js
-   window.storage = {
-     get: async (key) => {
-       const value = localStorage.getItem(key);
-       return value === null ? null : { key, value };
-     },
-     set: async (key, value) => {
-       localStorage.setItem(key, value);
-       return { key, value };
-     },
-   };
-   ```
-
-4. Rode com `npm run dev` e abra o endereço mostrado no terminal.
-
-## Limites do MVP
-
-- Os alertas não são verificados em segundo plano. É preciso clicar em "verificar agora".
-- A qualidade das fontes depende do modelo e da busca escolhidos. O Sonar Pro costuma chegar mais fundo nas páginas oficiais dos fabricantes que o Sonar padrão.
-- A chave da OpenRouter é usada direto do navegador. Serve para uso pessoal; para publicar o app, coloque as chamadas em um servidor.
+- Os alertas não rodam em segundo plano: é preciso clicar em verificar.
+- Preços e especificações vêm do modelo e da busca. Confira na loja antes de comprar.
